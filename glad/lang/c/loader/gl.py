@@ -44,10 +44,15 @@ static int get_exts(void) {
         glGetIntegerv(GL_NUM_EXTENSIONS, &num_exts_i);
         if (num_exts_i > 0) {
             exts_i = (char **)malloc((size_t)num_exts_i * (sizeof *exts_i));
-        }
-
-        if (exts_i == NULL) {
-            return 0;
+            if (exts_i == NULL) {
+                return 0;
+            }
+        } else {
+            /* OpenGL implementation with 0 extensions - allocate space for NULL terminator */
+            exts_i = (char **)malloc(1 * (sizeof *exts_i));
+            if (exts_i == NULL) {
+                return 0;
+            }
         }
 
         for(index = 0; index < num_exts_i; index++) {
@@ -59,6 +64,11 @@ static int get_exts(void) {
                 memcpy(local_str, gl_str_tmp, (len+1) * sizeof(char));
             }
             exts_i[index] = local_str;
+        }
+        
+        /* Ensure NULL termination when 0 extensions */
+        if (num_exts_i == 0) {
+            exts_i[0] = NULL;
         }
     }
 #endif
